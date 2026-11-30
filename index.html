@@ -853,14 +853,21 @@
         display: flex;
         flex-direction: column;
         flex: 1 1 auto;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: 10px;
+      }
+
+      .product-body > div:first-child {
+        min-height: 52px;
       }
 
       @media (min-width: 640px) {
         .product-body {
           padding: 18px;
           gap: 12px;
+        }
+        .product-body > div:first-child {
+          min-height: 58px;
         }
       }
 
@@ -889,15 +896,50 @@
       .product-meta {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 6px;
         padding-top: 10px;
         border-top: 1px solid var(--border);
+      }
+
+      .product-meta-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       .product-unit {
         font-size: 0.8125rem;
         font-weight: 500;
         color: var(--ink-muted);
+      }
+
+      .product-edit-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 28px;
+        padding: 2px 8px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--emerald);
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      }
+
+      .product-edit-btn:hover {
+        background-color: var(--emerald-soft);
+        border-color: #a7f3d0;
+      }
+
+      .product-price-row {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 8px;
       }
 
       .product-price {
@@ -907,10 +949,172 @@
         font-variant-numeric: tabular-nums;
       }
 
+      .product-price.is-discount,
+      .product-price.is-turun {
+        color: var(--emerald);
+      }
+
+      .product-price.is-naik {
+        color: #92400e;
+      }
+
+      .product-price-compare {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        text-decoration: line-through;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .product-price-status {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 5px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .product-price-status svg {
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .price-status-amount {
+        white-space: nowrap;
+      }
+
+      .product-price-status.is-naik {
+        color: #b45309;
+      }
+
+      .product-price-status.is-turun {
+        color: var(--emerald);
+      }
+
+      .product-price-status.is-diskon {
+        color: var(--emerald-dark);
+      }
+
+      .product-price-status.is-neutral {
+        color: var(--ink-muted);
+        font-weight: 600;
+      }
+
+      .product-price-note {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--ink-secondary);
+      }
+
       @media (min-width: 640px) {
         .product-price {
           font-size: 1.0625rem;
         }
+      }
+
+      /* Catalog Toolbar & Filter Bar */
+      .catalog-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 16px;
+        margin-bottom: 18px;
+      }
+
+      .catalog-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .catalog-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 8px 14px;
+        background-color: var(--surface);
+        color: var(--ink-secondary);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      }
+
+      .catalog-filter-btn:hover {
+        background-color: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      .catalog-filter-btn.is-active {
+        background-color: var(--emerald);
+        border-color: var(--emerald);
+        color: #ffffff;
+      }
+
+      .catalog-filter-count {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.88;
+      }
+
+      .catalog-manage-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 9px 16px;
+        background-color: var(--surface);
+        color: var(--emerald-dark);
+        border: 1px solid #6ee7b7;
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+      }
+
+      .catalog-manage-btn:hover {
+        background-color: var(--emerald-soft);
+        border-color: var(--emerald);
+      }
+
+      .catalog-updated-meta {
+        margin: -6px 0 18px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .catalog-empty-state {
+        padding: 36px 24px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        text-align: center;
+      }
+
+      .catalog-empty-text {
+        margin: 0 0 16px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+      }
+
+      .catalog-empty-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
       }
 
       .catalog-note {
@@ -1660,6 +1864,565 @@
         opacity: 0.55;
         cursor: not-allowed;
       }
+
+      /* 8. Modal Kelola Harga & Diskon */
+      [hidden] {
+        display: none !important;
+      }
+
+      body.is-modal-open {
+        overflow: hidden;
+      }
+
+      .price-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background-color: rgba(28, 25, 23, 0.52);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .price-modal {
+        width: 100%;
+        max-width: 890px;
+        max-height: min(92vh, 800px);
+        background-color: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 24px 48px -12px rgba(28, 25, 23, 0.28);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .pm-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 22px;
+        background-color: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pm-title {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .pm-subtitle {
+        margin: 4px 0 0;
+        font-size: 0.875rem;
+        color: var(--ink-secondary);
+        line-height: 1.5;
+      }
+
+      .pm-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+        color: var(--ink-secondary);
+      }
+
+      .pm-close-btn:hover {
+        background-color: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      .pm-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      @media (min-width: 780px) {
+        .pm-body {
+          grid-template-columns: 290px minmax(0, 1fr);
+        }
+      }
+
+      .pm-list-col {
+        background-color: var(--bg);
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      @media (min-width: 780px) {
+        .pm-list-col {
+          border-bottom: 0;
+          border-right: 1px solid var(--border);
+          overflow-y: auto;
+        }
+      }
+
+      .pm-list-label {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink-muted);
+      }
+
+      .pm-product-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 210px;
+        overflow-y: auto;
+      }
+
+      @media (min-width: 780px) {
+        .pm-product-list {
+          max-height: none;
+          overflow-y: visible;
+        }
+      }
+
+      .pm-product-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        text-align: left;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      }
+
+      .pm-product-item:hover {
+        border-color: var(--border-strong);
+        background-color: var(--surface-muted);
+      }
+
+      .pm-product-item.is-selected {
+        background-color: var(--emerald-soft);
+        border-color: var(--emerald);
+      }
+
+      .pm-product-item-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .pm-product-item-name {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .pm-product-item-unit {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .pm-product-item-pricing {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pm-product-item-price {
+        font-size: 0.8125rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .pm-product-item-status {
+        font-size: 0.6875rem;
+        font-weight: 700;
+      }
+
+      .pm-product-item-status.is-naik {
+        color: #b45309;
+      }
+
+      .pm-product-item-status.is-turun,
+      .pm-product-item-status.is-diskon {
+        color: var(--emerald);
+      }
+
+      .pm-editor-col {
+        padding: 16px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (min-width: 780px) {
+        .pm-editor-col {
+          overflow-y: auto;
+        }
+      }
+
+      .pm-editor-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pm-editor-category {
+        margin: 0 0 2px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--emerald);
+      }
+
+      .pm-editor-name {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .pm-editor-base {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pm-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .pm-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .pm-label {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .pm-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .pm-input-prefix {
+        position: absolute;
+        left: 12px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        pointer-events: none;
+      }
+
+      .pm-input {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink);
+        background-color: var(--bg);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pm-input.has-prefix {
+        padding-left: 38px;
+      }
+
+      .pm-input:focus {
+        outline: 2px solid var(--emerald);
+        outline-offset: 0;
+        border-color: var(--emerald);
+        background-color: var(--surface);
+      }
+
+      .pm-quick-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .pm-step-btn,
+      .pm-pct-btn {
+        min-height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background-color: var(--surface);
+        color: var(--ink-secondary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      }
+
+      .pm-step-btn:hover,
+      .pm-pct-btn:hover {
+        background-color: var(--emerald-soft);
+        border-color: var(--emerald);
+        color: var(--emerald-dark);
+      }
+
+      .pm-discount-box {
+        padding: 12px;
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .pm-checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .pm-checkbox-row input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--emerald);
+        cursor: pointer;
+      }
+
+      .pm-discount-fields {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding-top: 2px;
+      }
+
+      @media (min-width: 520px) {
+        .pm-discount-fields {
+          grid-template-columns: 204px minmax(0, 1fr);
+        }
+      }
+
+      .pm-pct-presets {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .pm-pct-btn {
+        padding: 4px 8px;
+        flex: 1 1 0;
+        text-align: center;
+      }
+
+      .pm-error {
+        padding: 9px 12px;
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: var(--radius-sm);
+        color: #b91c1c;
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+
+      .pm-feedback {
+        padding: 9px 12px;
+        background-color: var(--emerald-soft);
+        border: 1px solid #a7f3d0;
+        border-radius: var(--radius-sm);
+        color: var(--emerald-dark);
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+
+      .pm-preview-box {
+        padding: 10px 14px;
+        background-color: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .pm-preview-kicker {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .pm-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pm-save-btn {
+        min-height: 44px;
+        padding: 10px 20px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background-color: var(--emerald);
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pm-save-btn:hover {
+        background-color: var(--emerald-dark);
+      }
+
+      .pm-secondary-btn {
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+        color: var(--ink-secondary);
+        font-size: 0.875rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pm-secondary-btn:hover:not(:disabled) {
+        background-color: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      .pm-secondary-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .pm-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 24px;
+        background-color: var(--bg);
+        border-top: 1px solid var(--border);
+      }
+
+      .pm-footer-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+      }
+
+      .pm-footer-summary {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pm-reset-all-btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        border: 1px solid #fecaca;
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+        color: #b91c1c;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pm-reset-all-btn:hover:not(:disabled) {
+        background-color: #fef2f2;
+      }
+
+      .pm-reset-all-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .pm-reset-confirm {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #b91c1c;
+      }
+
+      .pm-confirm-yes {
+        min-height: 34px;
+        padding: 5px 10px;
+        border: 0;
+        border-radius: 6px;
+        background-color: #b91c1c;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      .pm-confirm-cancel {
+        min-height: 34px;
+        padding: 5px 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        background-color: var(--surface);
+        color: var(--ink-secondary);
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      @media (max-width: 639px) {
+        .price-modal-backdrop {
+          padding: 10px;
+        }
+        .pm-header,
+        .pm-editor-col,
+        .pm-footer {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1934,9 +2697,36 @@
             </p>
           </div>
 
-          <div class="catalog-grid">
+          <div class="catalog-toolbar">
+            <div class="catalog-filters" role="group" aria-label="Filter status harga produk">
+              <button type="button" class="catalog-filter-btn is-active" data-filter="all" aria-pressed="true">
+                <span>Semua</span>
+                <span class="catalog-filter-count">8</span>
+              </button>
+              <button type="button" class="catalog-filter-btn" data-filter="diskon" aria-pressed="false">
+                <span>Sedang Diskon</span>
+                <span class="catalog-filter-count">0</span>
+              </button>
+              <button type="button" class="catalog-filter-btn" data-filter="changed" aria-pressed="false">
+                <span>Harga Berubah</span>
+                <span class="catalog-filter-count">0</span>
+              </button>
+            </div>
+
+            <button type="button" id="open-price-manager-btn" class="catalog-manage-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              <span>Update Harga &amp; Diskon</span>
+            </button>
+          </div>
+
+          <p id="catalog-updated-meta" class="catalog-updated-meta" hidden></p>
+
+          <div id="catalog-grid" class="catalog-grid">
             <!-- Produk 1 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="beras-premium" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_beras_premium_1794802417670.jpg"
@@ -1955,14 +2745,24 @@
                   <h3 class="product-name">Beras Premium</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">5 Kg</span>
-                  <span class="product-price">Rp 72.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">5 Kg</span>
+                    <button type="button" class="product-edit-btn" data-product-id="beras-premium" aria-label="Ubah harga Beras Premium">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 72.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 2 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="minyak-goreng" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_minyak_goreng_1794802417812.jpg"
@@ -1981,14 +2781,24 @@
                   <h3 class="product-name">Minyak Goreng Kemasan</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">2 Liter</span>
-                  <span class="product-price">Rp 34.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">2 Liter</span>
+                    <button type="button" class="product-edit-btn" data-product-id="minyak-goreng" aria-label="Ubah harga Minyak Goreng Kemasan">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 34.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 3 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="telur-ayam" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_telur_ayam_1794802418185.jpg"
@@ -2007,14 +2817,24 @@
                   <h3 class="product-name">Telur Ayam Ras</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">1 Papan (30 Butir)</span>
-                  <span class="product-price">Rp 52.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">1 Papan (30 Butir)</span>
+                    <button type="button" class="product-edit-btn" data-product-id="telur-ayam" aria-label="Ubah harga Telur Ayam Ras">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 52.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 4 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="gula-pasir" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_gula_pasir_1794802418268.jpg"
@@ -2033,14 +2853,24 @@
                   <h3 class="product-name">Gula Pasir Putih</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">1 Kg</span>
-                  <span class="product-price">Rp 17.500</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">1 Kg</span>
+                    <button type="button" class="product-edit-btn" data-product-id="gula-pasir" aria-label="Ubah harga Gula Pasir Putih">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 17.500</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 5 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="gas-lpg" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_gas_lpg_1794802418726.jpg"
@@ -2059,14 +2889,24 @@
                   <h3 class="product-name">Gas LPG 3 Kg</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">Isi Ulang</span>
-                  <span class="product-price">Rp 22.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">Isi Ulang</span>
+                    <button type="button" class="product-edit-btn" data-product-id="gas-lpg" aria-label="Ubah harga Gas LPG 3 Kg">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 22.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 6 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="air-galon" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_air_galon_1794802419186.jpg"
@@ -2085,14 +2925,24 @@
                   <h3 class="product-name">Air Mineral Galon</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">Isi Ulang</span>
-                  <span class="product-price">Rp 6.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">Isi Ulang</span>
+                    <button type="button" class="product-edit-btn" data-product-id="air-galon" aria-label="Ubah harga Air Mineral Galon">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 6.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 7 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="detergen-cair" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_detergen_cair_1794802420356.jpg"
@@ -2111,14 +2961,24 @@
                   <h3 class="product-name">Detergen Cair</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">800 ml</span>
-                  <span class="product-price">Rp 18.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">800 ml</span>
+                    <button type="button" class="product-edit-btn" data-product-id="detergen-cair" aria-label="Ubah harga Detergen Cair">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 18.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
 
             <!-- Produk 8 -->
-            <article class="product-card">
+            <article class="product-card" data-product-id="kopi-aceh" data-price-status="normal">
               <div class="product-media">
                 <img
                   src="/src/assets/images/product_kopi_aceh_1794802420140.jpg"
@@ -2137,11 +2997,29 @@
                   <h3 class="product-name">Kopi Bubuk Aceh Khas</h3>
                 </div>
                 <div class="product-meta">
-                  <span class="product-unit">250 gr</span>
-                  <span class="product-price">Rp 25.000</span>
+                  <div class="product-meta-top">
+                    <span class="product-unit">250 gr</span>
+                    <button type="button" class="product-edit-btn" data-product-id="kopi-aceh" aria-label="Ubah harga Kopi Bubuk Aceh Khas">
+                      Ubah
+                    </button>
+                  </div>
+                  <div class="product-price-row">
+                    <span class="product-price">Rp 25.000</span>
+                    <span class="product-price-compare" hidden></span>
+                  </div>
+                  <div class="product-price-status" hidden></div>
+                  <p class="product-price-note" hidden></p>
                 </div>
               </div>
             </article>
+          </div>
+
+          <div id="catalog-empty-state" class="catalog-empty-state" hidden>
+            <p class="catalog-empty-text">Belum ada produk yang sedang diskon saat ini.</p>
+            <div class="catalog-empty-actions">
+              <button type="button" id="catalog-empty-reset-btn" class="pm-secondary-btn">Tampilkan Semua Produk</button>
+              <button type="button" id="catalog-empty-open-btn" class="pm-save-btn">Atur Harga &amp; Diskon</button>
+            </div>
           </div>
 
           <p class="catalog-note">
@@ -2150,7 +3028,7 @@
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
-            <span>Harga dan ketersediaan barang dapat berubah sewaktu-waktu. Hubungi WhatsApp kami untuk cek stok terkini.</span>
+            <span>Harga dan ketersediaan barang dapat berubah sewaktu-waktu. Gunakan tombol Update Harga &amp; Diskon untuk memperbarui harga naik, turun, atau promo terbaru.</span>
           </p>
         </div>
       </section>
@@ -3151,5 +4029,168 @@
         });
       })();
     </script>
+
+    <!-- Modal Kelola Harga & Diskon -->
+    <div
+      id="price-manager-modal"
+      class="price-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="price-modal-title"
+      hidden
+    >
+      <div class="price-modal">
+        <div class="pm-header">
+          <div>
+            <h2 id="price-modal-title" class="pm-title">Update Harga &amp; Diskon Produk</h2>
+            <p class="pm-subtitle">
+              Sesuaikan harga saat naik atau turun, maupun aktifkan promo diskon. Perubahan langsung tersimpan di katalog.
+            </p>
+          </div>
+          <button type="button" id="pm-close-btn" class="pm-close-btn" aria-label="Tutup panel update harga">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="pm-body">
+          <div class="pm-list-col">
+            <p class="pm-list-label">Pilih Produk (8)</p>
+            <div id="pm-product-list" class="pm-product-list"></div>
+          </div>
+
+          <div class="pm-editor-col">
+            <div class="pm-editor-head">
+              <div>
+                <p id="pm-editor-category" class="pm-editor-category">Sembako · 5 Kg</p>
+                <h3 id="pm-editor-name" class="pm-editor-name">Beras Premium</h3>
+              </div>
+              <p id="pm-editor-base-price" class="pm-editor-base">Harga awal: Rp 72.000</p>
+            </div>
+
+            <form id="price-editor-form" class="pm-form" novalidate>
+              <div class="pm-field">
+                <label for="pm-normal-price" class="pm-label">Harga Normal Baru (Rp)</label>
+                <div class="pm-input-wrap">
+                  <span class="pm-input-prefix" aria-hidden="true">Rp</span>
+                  <input
+                    id="pm-normal-price"
+                    name="normalPrice"
+                    type="text"
+                    inputmode="numeric"
+                    class="pm-input has-prefix"
+                    autocomplete="off"
+                    placeholder="72000"
+                  />
+                </div>
+                <div class="pm-quick-steps" role="group" aria-label="Penyesuaian cepat harga">
+                  <button type="button" class="pm-step-btn" data-step="-5000">-Rp 5.000</button>
+                  <button type="button" class="pm-step-btn" data-step="-2000">-Rp 2.000</button>
+                  <button type="button" class="pm-step-btn" data-step="-1000">-Rp 1.000</button>
+                  <button type="button" class="pm-step-btn" data-step="1000">+Rp 1.000</button>
+                  <button type="button" class="pm-step-btn" data-step="2000">+Rp 2.000</button>
+                  <button type="button" class="pm-step-btn" data-step="5000">+Rp 5.000</button>
+                </div>
+              </div>
+
+              <div class="pm-discount-box">
+                <label class="pm-checkbox-row" for="pm-discount-toggle">
+                  <input id="pm-discount-toggle" type="checkbox" />
+                  <span>Aktifkan Harga Diskon / Promo</span>
+                </label>
+
+                <div id="pm-discount-fields" class="pm-discount-fields" hidden>
+                  <div class="pm-field">
+                    <label for="pm-discount-percent" class="pm-label">Diskon (%)</label>
+                    <input
+                      id="pm-discount-percent"
+                      name="discountPercent"
+                      type="number"
+                      min="1"
+                      max="95"
+                      class="pm-input"
+                      placeholder="10"
+                    />
+                    <div class="pm-pct-presets" role="group" aria-label="Preset persen diskon">
+                      <button type="button" class="pm-pct-btn" data-pct="5">5%</button>
+                      <button type="button" class="pm-pct-btn" data-pct="10">10%</button>
+                      <button type="button" class="pm-pct-btn" data-pct="15">15%</button>
+                      <button type="button" class="pm-pct-btn" data-pct="20">20%</button>
+                    </div>
+                  </div>
+
+                  <div class="pm-field">
+                    <label for="pm-discount-price" class="pm-label">Harga Setelah Diskon (Rp)</label>
+                    <div class="pm-input-wrap">
+                      <span class="pm-input-prefix" aria-hidden="true">Rp</span>
+                      <input
+                        id="pm-discount-price"
+                        name="discountPrice"
+                        type="text"
+                        inputmode="numeric"
+                        class="pm-input has-prefix"
+                        autocomplete="off"
+                        placeholder="64800"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pm-field">
+                <label for="pm-note" class="pm-label">Catatan Perubahan / Label Promo (Opsional)</label>
+                <input
+                  id="pm-note"
+                  name="note"
+                  type="text"
+                  maxlength="48"
+                  class="pm-input"
+                  placeholder="Contoh: Promo Akhir Pekan / Harga pasar naik"
+                />
+              </div>
+
+              <div id="pm-error" class="pm-error" role="alert" hidden></div>
+              <div id="pm-feedback" class="pm-feedback" aria-live="polite" hidden></div>
+
+              <div class="pm-preview-box">
+                <p class="pm-preview-kicker">Pratinjau Tampilan di Katalog</p>
+                <div class="product-price-row">
+                  <span id="pm-preview-price" class="product-price">Rp 72.000</span>
+                  <span id="pm-preview-compare" class="product-price-compare" hidden></span>
+                </div>
+                <div id="pm-preview-status" class="product-price-status is-neutral">Harga Normal (sama dengan harga awal)</div>
+                <p id="pm-preview-note" class="product-price-note" hidden></p>
+              </div>
+
+              <div class="pm-form-actions">
+                <button type="submit" class="pm-save-btn">Simpan Harga</button>
+                <button type="button" id="pm-reset-single-btn" class="pm-secondary-btn" disabled>
+                  Kembalikan Harga Awal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="pm-footer">
+          <div class="pm-footer-left">
+            <span id="pm-footer-summary" class="pm-footer-summary">Semua produk menggunakan harga awal</span>
+            <button type="button" id="pm-reset-all-btn" class="pm-reset-all-btn" disabled>
+              Reset Semua Harga
+            </button>
+            <div id="pm-reset-all-confirm" class="pm-reset-confirm" hidden>
+              <span>Reset semua ke harga awal?</span>
+              <button type="button" id="pm-reset-all-yes" class="pm-confirm-yes">Ya, Reset</button>
+              <button type="button" id="pm-reset-all-cancel" class="pm-confirm-cancel">Batal</button>
+            </div>
+          </div>
+          <button type="button" id="pm-done-btn" class="pm-secondary-btn">Selesai</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/priceManagerClient.ts"></script>
   </body>
 </html>
