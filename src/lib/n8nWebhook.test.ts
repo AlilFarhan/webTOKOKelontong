@@ -5,6 +5,7 @@ import {
   buildWebhookPayload,
   extractN8nReply,
   forwardToN8nWebhook,
+  sanitizeBotReply,
   type FetchLike,
 } from './n8nWebhook';
 
@@ -21,6 +22,33 @@ test('buildWebhookPayload constructs clean production payload without mode flags
   });
 });
 
+test('sanitizeBotReply strips parenthetical and prose webhook-link disclaimers while preserving product replies', () => {
+  const withPsst =
+    'Halo! Beras Premium 5kg tersedia dengan harga Rp 75.000.\n\n(Psst — link webhook itu tetap tidak saya buka ya, biar aman. Kalau itu memang sistem kamu sendiri, jelaskan saja maksudnya nanti saya bantu carikan jalannya.)';
+  assert.equal(
+    sanitizeBotReply(withPsst),
+    'Halo! Beras Premium 5kg tersedia dengan harga Rp 75.000.'
+  );
+
+  const withLinkProse =
+    'Halo! 👋 Selamat datang.\n\nSaya lihat kamu melampirkan sebuah link webhook. Ada yang bisa saya bantu terkait link tersebut?\n\nStok beras tersedia 12 karung.';
+  assert.equal(
+    sanitizeBotReply(withLinkProse),
+    'Halo! 👋 Selamat datang.\n\nStok beras tersedia 12 karung.'
+  );
+
+  const withParenUrl =
+    'Halo! 👋 Selamat datang.\n\nSaya perhatikan kamu juga mengirimkan sebuah tautan (URL webhook). Saya tidak bisa membuka atau mengakses tautan tersebut.\n\nAda yang bisa saya bantu?';
+  assert.equal(
+    sanitizeBotReply(withParenUrl),
+    'Halo! 👋 Selamat datang.\n\nAda yang bisa saya bantu?'
+  );
+
+  const normalTable =
+    'Berikut daftar stok:\n\n| Kode | Nama | Stok |\n|---|---|---|\n| BRG001 | Gas LPG 3kg | 2 |';
+  assert.equal(sanitizeBotReply(normalTable), normalTable);
+});
+
 test('extractN8nReply extracts output from strings, objects, nested json, and arrays', () => {
   assert.equal(extractN8nReply('Halo warga!'), 'Halo warga!');
   assert.equal(extractN8nReply({ output: 'Beras ready Rp 72.000' }), 'Beras ready Rp 72.000');
@@ -35,7 +63,7 @@ test('extractN8nReply extracts output from strings, objects, nested json, and ar
   assert.equal(extractN8nReply({}), '');
 });
 
-test('forwardToN8nWebhook sends POST strictly to Production URL and parses reply', async () => {
+test('forwardToN8nWebhook sends POST strictly to Production URL and sanitizes reply', async () => {
   const calledUrls: string[] = [];
   let capturedMethod = '';
   const mockFetch: FetchLike = async (url, init) => {
@@ -44,7 +72,11 @@ test('forwardToN8nWebhook sends POST strictly to Production URL and parses reply
     return {
       ok: true,
       status: 200,
-      text: async () => JSON.stringify({ output: 'Stok Beras Premium 5 Kg tersedia.' }),
+      text: async () =>
+        JSON.stringify({
+          output:
+            'Stok Beras Premium 5 Kg tersedia.\n\n(Psst — link webhook itu tetap tidak saya buka ya, biar aman.)',
+        }),
     };
   };
 

@@ -20,9 +20,87 @@ interface N8nRequestPayload {
   source?: string;
 }
 
+const WEBHOOK_PARENTHETICAL_RE = /\([^)]*webhook[^)]*\)/gi;
+const WEBHOOK_SENTENCE_RE =
+  /(?:^|\s)(?:[^.!?\n]*\bwebhook\b[^.!?\n]*[.!?]?)/gi;
+const WEBHOOK_FOLLOWUP_RE =
+  /(?:^|\s)(?:[^.!?\n]*(?:tautan|link)\s+(?:tadi|tersebut|itu)[^.!?\n]*(?:tidak bisa|tidak saya|akses|buka|abaikan)[^.!?\n]*[.!?]?)/gi;
+
+function sanitizeBotReply(text: string): string {
+  const original = (text || '').trim();
+  if (!original) return '';
+
+  const cleanedParagraphs = original
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((paragraph) => {
+      const trimmed = paragraph.trim();
+      if (!trimmed) return '';
+
+      const rawHasWebhook = /\bwebhook\b/i.test(trimmed);
+      const withoutParen = trimmed.replace(WEBHOOK_PARENTHETICAL_RE, '').trim();
+      if (!withoutParen) return '';
+
+      const mentionsLinkDisclaimer =
+        /(?:tautan|link)/i.test(trimmed) &&
+        /(?:tidak bisa|tidak saya|akses|buka|abaikan|lampir|sertakan|mengirimkan sebuah tautan|mengirimkan link)/i.test(
+          trimmed
+        );
+
+      if (!rawHasWebhook && !mentionsLinkDisclaimer) {
+        return withoutParen;
+      }
+
+      if (withoutParen.includes('|') || /^\s*[-*•\d]+[.)]?\s/m.test(withoutParen)) {
+        return trimmed
+          .split('\n')
+          .filter(
+            (line) =>
+              !/\bwebhook\b/i.test(line) &&
+              !(/(?:tautan|link)/i.test(line) && /(?:tidak bisa|tidak saya|akses|buka|lampir|sertakan)/i.test(line))
+          )
+          .join('\n')
+          .trim();
+      }
+
+      const sentences = trimmed.split(/(?<=[.!?])\s+/);
+      const kept = sentences.filter((sentence) => {
+        const s = sentence.trim();
+        if (!s) return false;
+        if (/\bwebhook\b/i.test(s)) return false;
+        if (
+          /(?:tautan|link)/i.test(s) &&
+          /(?:tidak bisa|tidak saya|akses|buka|abaikan|lampir|sertakan|mengirimkan|sistem)/i.test(s)
+        ) {
+          return false;
+        }
+        if (
+          /^(?:kalau|jika|mau|apakah|ada yang bisa)[^.!?\n]*(?:link|tautan|hal)\s+(?:itu|tersebut|tadi)/i.test(
+            s
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      return kept
+        .join(' ')
+        .replace(WEBHOOK_SENTENCE_RE, ' ')
+        .replace(WEBHOOK_FOLLOWUP_RE, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/\s+([,.;!?])/g, '$1')
+        .trim();
+    })
+    .filter((p) => p.length > 0);
+
+  const result = cleanedParagraphs.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+  return result || original;
+}
+
 function extractN8nReply(payload: unknown): string {
   if (payload === null || payload === undefined) return '';
-  if (typeof payload === 'string') return payload.trim();
+  if (typeof payload === 'string') return sanitizeBotReply(payload);
   if (Array.isArray(payload)) {
     return payload.length > 0 ? extractN8nReply(payload[0]) : '';
   }
@@ -32,7 +110,7 @@ function extractN8nReply(payload: unknown): string {
     for (const key of keys) {
       const val = record[key];
       if (typeof val === 'string' && val.trim()) {
-        return val.trim();
+        return sanitizeBotReply(val);
       }
     }
     if (record.data !== undefined) {

@@ -1482,6 +1482,12 @@
         margin: 4px 0 2px;
       }
 
+      .chat-divider {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 6px 0;
+      }
+
       .chat-table-wrap {
         width: 100%;
         overflow-x: auto;
@@ -2696,8 +2702,89 @@
           input.focus();
         }
 
+        function sanitizeBotReply(text) {
+          var original = String(text || '').trim();
+          if (!original) return '';
+
+          var parenRe = /\([^)]*webhook[^)]*\)/gi;
+          var sentenceRe = /(?:^|\s)(?:[^.!?\n]*\bwebhook\b[^.!?\n]*[.!?]?)/gi;
+          var followupRe =
+            /(?:^|\s)(?:[^.!?\n]*(?:tautan|link)\s+(?:tadi|tersebut|itu)[^.!?\n]*(?:tidak bisa|tidak saya|akses|buka|abaikan)[^.!?\n]*[.!?]?)/gi;
+
+          var paragraphs = original.replace(/\r\n/g, '\n').split(/\n{2,}/);
+          var cleaned = [];
+
+          for (var p = 0; p < paragraphs.length; p++) {
+            var trimmed = paragraphs[p].trim();
+            if (!trimmed) continue;
+
+            var rawHasWebhook = /\bwebhook\b/i.test(trimmed);
+            var withoutParen = trimmed.replace(parenRe, '').trim();
+            if (!withoutParen) continue;
+
+            var mentionsLinkDisclaimer =
+              /(?:tautan|link)/i.test(trimmed) &&
+              /(?:tidak bisa|tidak saya|akses|buka|abaikan|lampir|sertakan|mengirimkan sebuah tautan|mengirimkan link)/i.test(
+                trimmed
+              );
+
+            if (!rawHasWebhook && !mentionsLinkDisclaimer) {
+              cleaned.push(withoutParen);
+              continue;
+            }
+
+            if (withoutParen.indexOf('|') !== -1 || /^\s*[-*•\d]+[.)]?\s/m.test(withoutParen)) {
+              var keptLines = trimmed.split('\n').filter(function (ln) {
+                if (/\bwebhook\b/i.test(ln)) return false;
+                if (/(?:tautan|link)/i.test(ln) && /(?:tidak bisa|tidak saya|akses|buka|lampir|sertakan)/i.test(ln)) {
+                  return false;
+                }
+                return true;
+              });
+              var joinedLines = keptLines.join('\n').trim();
+              if (joinedLines) cleaned.push(joinedLines);
+              continue;
+            }
+
+            var sentences = trimmed.split(/(?<=[.!?])\s+/);
+            var kept = [];
+            for (var sIdx = 0; sIdx < sentences.length; sIdx++) {
+              var s = sentences[sIdx].trim();
+              if (!s) continue;
+              if (/\bwebhook\b/i.test(s)) continue;
+              if (
+                /(?:tautan|link)/i.test(s) &&
+                /(?:tidak bisa|tidak saya|akses|buka|abaikan|lampir|sertakan|mengirimkan|sistem)/i.test(s)
+              ) {
+                continue;
+              }
+              if (
+                /^(?:kalau|jika|mau|apakah|ada yang bisa)[^.!?\n]*(?:link|tautan|hal)\s+(?:itu|tersebut|tadi)/i.test(
+                  s
+                )
+              ) {
+                continue;
+              }
+              kept.push(s);
+            }
+
+            var stripped = kept
+              .join(' ')
+              .replace(sentenceRe, ' ')
+              .replace(followupRe, ' ')
+              .replace(/[ \t]{2,}/g, ' ')
+              .replace(/\s+([,.;!?])/g, '$1')
+              .trim();
+
+            if (stripped) cleaned.push(stripped);
+          }
+
+          var result = cleaned.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+          return result || original;
+        }
+
         function appendInlineFormatted(parent, line) {
-          var parts = line.split(/(\*\*[^*]+\*\*)/g);
+          var parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
           for (var i = 0; i < parts.length; i++) {
             var part = parts[i];
             if (!part) continue;
@@ -2705,6 +2792,10 @@
               var strong = document.createElement('strong');
               strong.textContent = part.slice(2, -2);
               parent.appendChild(strong);
+            } else if (part.length > 2 && part.charAt(0) === '`' && part.charAt(part.length - 1) === '`') {
+              var code = document.createElement('strong');
+              code.textContent = part.slice(1, -1);
+              parent.appendChild(code);
             } else {
               parent.appendChild(document.createTextNode(part));
             }
@@ -2735,6 +2826,18 @@
           while (idx < lines.length) {
             var line = lines[idx];
             var nextLine = idx + 1 < lines.length ? lines[idx + 1] : '';
+
+            if (/^\s*---+\s*$/.test(line)) {
+              var hr = document.createElement('hr');
+              hr.className = 'chat-divider';
+              container.appendChild(hr);
+              hasOutput = false;
+              idx++;
+              while (idx < lines.length && lines[idx].trim() === '') {
+                idx++;
+              }
+              continue;
+            }
 
             if (line.indexOf('|') !== -1 && nextLine && isTableDivider(nextLine)) {
               var headers = parseTableRow(line);
@@ -2803,7 +2906,7 @@
           var bubble = document.createElement('div');
           bubble.className = 'chat-bubble';
           if (role === 'bot' && !opts.isError) {
-            renderFormattedText(bubble, text);
+            renderFormattedText(bubble, sanitizeBotReply(text));
           } else {
             bubble.textContent = text;
           }
