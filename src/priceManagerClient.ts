@@ -128,12 +128,13 @@ function saveStore(store: PriceStore): void {
   try {
     if (Object.keys(store.overrides).length === 0) {
       window.localStorage.removeItem(PRICE_STORAGE_KEY);
-      return;
+    } else {
+      window.localStorage.setItem(PRICE_STORAGE_KEY, serializePriceStore(store));
     }
-    window.localStorage.setItem(PRICE_STORAGE_KEY, serializePriceStore(store));
   } catch {
     // Ignore storage quota / private mode failures silently
   }
+  window.dispatchEvent(new CustomEvent('seulanga:prices-updated'));
 }
 
 export function initPriceManager(): void {
