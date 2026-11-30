@@ -1470,6 +1470,66 @@
         border-radius: 12px 12px 12px 4px;
       }
 
+      .chat-bubble strong {
+        font-weight: 700;
+        color: inherit;
+      }
+
+      .chat-heading {
+        display: block;
+        font-weight: 800;
+        color: var(--emerald-dark);
+        margin: 4px 0 2px;
+      }
+
+      .chat-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 6px 0 4px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--bg);
+      }
+
+      .chat-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.72rem;
+        line-height: 1.35;
+        white-space: normal;
+      }
+
+      .chat-table th,
+      .chat-table td {
+        padding: 5px 6px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--border);
+        word-break: break-word;
+      }
+
+      .chat-table th:last-child,
+      .chat-table td:last-child {
+        white-space: nowrap;
+        text-align: right;
+        font-weight: 700;
+        color: var(--emerald-dark);
+      }
+
+      .chat-table th {
+        background-color: var(--emerald-soft);
+        color: var(--emerald-dark);
+        font-weight: 700;
+      }
+
+      .chat-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .chat-msg.is-bot:has(.chat-table-wrap) {
+        max-width: 96%;
+      }
+
       .chat-msg.is-user .chat-bubble {
         background-color: var(--emerald);
         color: #ffffff;
@@ -2636,6 +2696,105 @@
           input.focus();
         }
 
+        function appendInlineFormatted(parent, line) {
+          var parts = line.split(/(\*\*[^*]+\*\*)/g);
+          for (var i = 0; i < parts.length; i++) {
+            var part = parts[i];
+            if (!part) continue;
+            if (part.length > 4 && part.slice(0, 2) === '**' && part.slice(-2) === '**') {
+              var strong = document.createElement('strong');
+              strong.textContent = part.slice(2, -2);
+              parent.appendChild(strong);
+            } else {
+              parent.appendChild(document.createTextNode(part));
+            }
+          }
+        }
+
+        function parseTableRow(line) {
+          var trimmed = line.trim();
+          if (trimmed.charAt(0) === '|') trimmed = trimmed.slice(1);
+          if (trimmed.charAt(trimmed.length - 1) === '|') trimmed = trimmed.slice(0, -1);
+          var cells = trimmed.split('|');
+          for (var i = 0; i < cells.length; i++) {
+            cells[i] = cells[i].trim();
+          }
+          return cells;
+        }
+
+        function isTableDivider(line) {
+          var trimmed = line.trim();
+          return /^\|?[\s:-]+\|[\s|:-]*$/.test(trimmed);
+        }
+
+        function renderFormattedText(container, text) {
+          var lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+          var idx = 0;
+          var hasOutput = false;
+
+          while (idx < lines.length) {
+            var line = lines[idx];
+            var nextLine = idx + 1 < lines.length ? lines[idx + 1] : '';
+
+            if (line.indexOf('|') !== -1 && nextLine && isTableDivider(nextLine)) {
+              var headers = parseTableRow(line);
+              var tableWrap = document.createElement('div');
+              tableWrap.className = 'chat-table-wrap';
+              var table = document.createElement('table');
+              table.className = 'chat-table';
+
+              var thead = document.createElement('thead');
+              var headTr = document.createElement('tr');
+              for (var h = 0; h < headers.length; h++) {
+                var th = document.createElement('th');
+                appendInlineFormatted(th, headers[h]);
+                headTr.appendChild(th);
+              }
+              thead.appendChild(headTr);
+              table.appendChild(thead);
+
+              var tbody = document.createElement('tbody');
+              idx += 2;
+              while (idx < lines.length && lines[idx].trim().indexOf('|') !== -1) {
+                var rowCells = parseTableRow(lines[idx]);
+                var tr = document.createElement('tr');
+                for (var c = 0; c < rowCells.length; c++) {
+                  var td = document.createElement('td');
+                  appendInlineFormatted(td, rowCells[c]);
+                  tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+                idx++;
+              }
+              table.appendChild(tbody);
+              tableWrap.appendChild(table);
+              container.appendChild(tableWrap);
+              hasOutput = true;
+              while (idx < lines.length && lines[idx].trim() === '') {
+                idx++;
+              }
+              continue;
+            }
+
+            if (hasOutput) {
+              container.appendChild(document.createTextNode('\n'));
+            }
+
+            var headingMatch = line.match(/^#{1,3}\s+(.*)$/);
+            if (headingMatch) {
+              var headingEl = document.createElement('span');
+              headingEl.className = 'chat-heading';
+              appendInlineFormatted(headingEl, headingMatch[1]);
+              container.appendChild(headingEl);
+            } else {
+              appendInlineFormatted(container, line);
+            }
+
+            hasOutput = true;
+            idx++;
+          }
+        }
+
         function appendMessage(role, text, options) {
           var opts = options || {};
           var wrapper = document.createElement('div');
@@ -2643,7 +2802,11 @@
 
           var bubble = document.createElement('div');
           bubble.className = 'chat-bubble';
-          bubble.textContent = text;
+          if (role === 'bot' && !opts.isError) {
+            renderFormattedText(bubble, text);
+          } else {
+            bubble.textContent = text;
+          }
           wrapper.appendChild(bubble);
 
           if (opts.retryText) {
@@ -2767,7 +2930,7 @@
                   if (parsed.ok) {
                     return parsed.reply || extractReply(parsed.raw) || 'Pesan Anda sudah diterima oleh Asisten Toko Seulanga.';
                   }
-                  if (parsed.status >= 500) {
+                  if (parsed.status === 502) {
                     return postDirectProduction(payload);
                   }
                   throw new Error(
